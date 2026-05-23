@@ -1,0 +1,247 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="description" content="Interactive Blackjack probability, expected value and Hi-Lo simulator for a mathematics investigation." />
+    <title>Edge 21</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+      tailwind.config = {
+        theme: {
+          extend: {
+            fontFamily: {
+              sans: ["Inter", "ui-sans-serif", "system-ui", "-apple-system", "BlinkMacSystemFont", "Segoe UI", "sans-serif"],
+              mono: ["JetBrains Mono", "SFMono-Regular", "Consolas", "monospace"]
+            },
+            boxShadow: {
+              table: "0 22px 60px rgba(0,0,0,0.38)",
+              glow: "0 0 24px rgba(245, 158, 11, 0.16)"
+            }
+          }
+        }
+      };
+    </script>
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body class="bg-[#07140f] text-stone-50 font-sans antialiased overflow-hidden">
+    <div id="phoneWarning" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/80 p-5 backdrop-blur-sm">
+      <div class="max-w-sm rounded-3xl border border-amber-300/30 bg-[#102017] p-6 text-center shadow-table">
+        <div class="mx-auto mb-4 grid h-12 w-12 place-items-center rounded-2xl bg-amber-300 text-2xl text-black">♠</div>
+        <h2 class="text-lg font-semibold">Best viewed on a computer</h2>
+        <p class="mt-2 text-sm leading-6 text-stone-300">This exhibit has a compact phone layout, but the probability panels are clearer on a laptop or desktop.</p>
+        <button id="continueMobile" class="mt-5 rounded-2xl bg-amber-300 px-4 py-2 text-sm font-semibold text-black transition hover:bg-amber-200">Continue anyway</button>
+      </div>
+    </div>
+
+    <div id="app" class="h-dvh w-screen overflow-hidden bg-[radial-gradient(circle_at_top_left,_rgba(246,191,73,.12),_transparent_30%),linear-gradient(135deg,_#07140f_0%,_#0b2118_52%,_#07110d_100%)]">
+      <header class="app-header flex items-center justify-between border-b border-white/10 px-4">
+        <h1 class="truncate text-[clamp(1.05rem,1.6vw,1.45rem)] font-semibold tracking-tight">Edge 21</h1>
+        <div class="flex shrink-0 items-center gap-2 text-xs">
+          <button id="mathBtn" class="rounded-2xl border border-white/10 bg-white/5 px-3 py-2 font-medium text-stone-200 transition hover:bg-white/10">Mathematics</button>
+          <button id="resetShoeBtn" class="rounded-2xl border border-amber-300/30 bg-amber-300/10 px-3 py-2 font-semibold text-amber-100 transition hover:bg-amber-300/20">Reset shoe</button>
+        </div>
+      </header>
+
+      <main class="app-main grid min-h-0 grid-cols-[1.08fr_.92fr] gap-3 p-3">
+        <section class="casino-panel flex min-h-0 flex-col overflow-hidden rounded-[24px] border border-white/10 p-3 shadow-table">
+          <div class="mb-2 flex items-center justify-between gap-3">
+            <div class="min-w-0">
+              <p class="text-[10px] uppercase tracking-[0.24em] text-amber-200/80">Dealer table</p>
+              <h2 class="truncate text-base font-semibold">Blackjack simulation</h2>
+            </div>
+            <div class="rounded-2xl border border-white/10 bg-black/20 px-3 py-1.5 text-right">
+              <p class="text-[10px] uppercase tracking-[0.16em] text-stone-400">Base bet</p>
+              <p class="text-base font-semibold text-amber-200">$5</p>
+            </div>
+          </div>
+
+          <div class="relative flex-1 overflow-hidden rounded-[24px] border border-emerald-200/10 bg-[radial-gradient(circle_at_center,_rgba(20,83,45,.72),_rgba(6,78,59,.38)_48%,_rgba(3,31,22,.84)_100%)] p-3">
+            <div class="pointer-events-none absolute inset-x-8 top-4 h-[18%] rounded-full border border-amber-200/15"></div>
+            <div class="pointer-events-none absolute bottom-3 left-1/2 h-[52%] w-[74%] -translate-x-1/2 rounded-t-full border border-amber-200/10"></div>
+
+            <div class="relative z-10 grid h-full grid-rows-[.95fr_1.05fr_auto] gap-2">
+              <div class="card-zone rounded-[20px] border border-white/10 bg-black/16 p-2.5 backdrop-blur-sm">
+                <div class="mb-1.5 flex items-center justify-between gap-2">
+                  <div>
+                    <p class="text-[10px] uppercase tracking-[0.22em] text-stone-300">Dealer</p>
+                    <p id="dealerTotal" class="text-xs text-stone-400">Total: -</p>
+                  </div>
+                  <span class="rounded-full bg-black/30 px-2.5 py-1 text-[11px] text-stone-300">H17</span>
+                </div>
+                <div id="dealerCards" class="card-row"></div>
+              </div>
+
+              <div class="card-zone rounded-[20px] border border-white/10 bg-black/16 p-2.5 backdrop-blur-sm">
+                <div class="mb-1.5 flex items-center justify-between gap-2">
+                  <div>
+                    <p class="text-[10px] uppercase tracking-[0.22em] text-stone-300">Player</p>
+                    <p id="playerTotal" class="text-xs text-stone-400">Total: -</p>
+                  </div>
+                  <span id="activeHandBadge" class="rounded-full bg-amber-300 px-2.5 py-1 text-[11px] font-semibold text-black">Hand 1</span>
+                </div>
+                <div id="playerHands" class="space-y-1.5"></div>
+              </div>
+
+              <div class="rounded-[20px] border border-white/10 bg-black/25 p-2.5 backdrop-blur-md">
+                <div id="message" class="mb-2 min-h-5 text-sm text-amber-100">Press Deal to start.</div>
+                <div class="grid grid-cols-5 gap-1.5">
+                  <button id="dealBtn" class="control primary">Deal</button>
+                  <button id="hitBtn" class="control">Hit</button>
+                  <button id="standBtn" class="control">Stand</button>
+                  <button id="doubleBtn" class="control">Double</button>
+                  <button id="splitBtn" class="control">Split</button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <aside class="right-stack grid min-h-0 grid-rows-[.9fr_1.1fr] gap-3 overflow-hidden">
+          <section class="panel decision-panel rounded-[24px] border border-white/10 bg-white/[0.055] p-2.5 shadow-table backdrop-blur-xl overflow-hidden">
+            <div class="mb-2 flex items-center justify-between gap-3">
+              <div class="min-w-0">
+                <p class="text-[10px] uppercase tracking-[0.24em] text-amber-200/80">Decision</p>
+                <h2 class="truncate text-base font-semibold">Best action</h2>
+              </div>
+              <div id="confidencePill" class="rounded-2xl bg-emerald-300/12 px-3 py-1.5 text-right">
+                <p class="text-[10px] uppercase tracking-[0.16em] text-stone-400">Confidence</p>
+                <p class="text-base font-semibold text-emerald-200">-</p>
+              </div>
+            </div>
+
+            <div class="decision-grid grid h-[calc(100%-42px)] grid-cols-[.86fr_1.14fr] gap-2 overflow-hidden">
+              <div class="decision-card rounded-2xl border border-white/10 bg-black/18 p-2 overflow-hidden">
+                <p class="text-xs text-stone-400">Recommended</p>
+                <div id="recommendation" class="mt-0.5 truncate text-[clamp(1.1rem,2vw,1.65rem)] font-semibold text-amber-200">-</div>
+                <p id="decisionNote" class="mt-1 line-clamp-1 text-[11px] leading-4 text-stone-300">Deal cards to compute a score.</p>
+                <div class="mt-1.5 grid grid-cols-2 gap-1 text-xs">
+                  <div class="metric-tile"><span>Bust if hit</span><strong id="bustProb">-</strong></div>
+                  <div class="metric-tile"><span>Improve</span><strong id="improveProb">-</strong></div>
+                  <div class="metric-tile"><span>Run count</span><strong id="runningCount">0</strong></div>
+                  <div class="metric-tile"><span>True count</span><strong id="trueCount">0.00</strong></div>
+                </div>
+              </div>
+
+              <div class="decision-card min-h-0 overflow-hidden rounded-2xl border border-white/10 bg-black/18 p-2">
+                <div class="mb-1.5 flex items-center justify-between gap-2">
+                  <p class="text-[10px] font-semibold uppercase tracking-[0.16em] text-stone-300">EV scores</p>
+                  <p class="text-[10px] text-stone-500">Monte Carlo</p>
+                </div>
+                <div id="evScores" class="decision-scroll h-[calc(100%-22px)] space-y-1 overflow-y-auto pr-1 custom-scroll"></div>
+              </div>
+            </div>
+          </section>
+
+          <section class="bottom-grid grid min-h-0 grid-cols-[.9fr_1.1fr] gap-3 overflow-hidden">
+            <div class="panel flex min-h-0 flex-col overflow-hidden rounded-[24px] border border-white/10 bg-white/[0.055] p-3 shadow-table backdrop-blur-xl">
+              <div class="mb-2 flex items-center justify-between gap-2">
+                <div class="min-w-0">
+                  <p class="text-[10px] uppercase tracking-[0.24em] text-amber-200/80">Shoe</p>
+                  <h2 class="truncate text-base font-semibold">Top next values</h2>
+                </div>
+                <span id="cardsLeft" class="rounded-full bg-black/25 px-2.5 py-1 text-[11px] text-stone-300">260 left</span>
+              </div>
+              <div id="topCards" class="min-h-0 flex-1 space-y-1.5 overflow-y-auto pr-1 custom-scroll"></div>
+              <div class="mt-auto rounded-2xl border border-amber-200/15 bg-amber-200/8 p-2 text-[11px] leading-4 text-amber-50/85">
+                10 means 10/J/Q/K. Positive true count favours stronger hands.
+              </div>
+            </div>
+
+            <div class="panel flex min-h-0 flex-col overflow-hidden rounded-[24px] border border-white/10 bg-white/[0.055] p-3 shadow-table backdrop-blur-xl">
+              <div class="mb-2 flex items-center justify-between gap-3">
+                <div class="min-w-0">
+                  <p class="text-[10px] uppercase tracking-[0.24em] text-amber-200/80">Hi-Lo</p>
+                  <h2 class="truncate text-base font-semibold">Best-case history</h2>
+                </div>
+                <button id="runStrategyBtn" class="rounded-2xl bg-amber-300 px-3 py-2 text-xs font-semibold text-black transition hover:bg-amber-200">Run math strategy</button>
+              </div>
+
+              <div class="grid min-h-0 flex-1 grid-rows-[auto_1fr_auto] gap-2 overflow-hidden">
+                <div class="grid grid-cols-3 gap-1.5 text-xs">
+                  <div class="metric-tile"><span>Decks left</span><strong id="decksLeft">5.00</strong></div>
+                  <div class="metric-tile"><span>Entry setup</span><strong id="presetRounds">20</strong></div>
+                  <div class="metric-tile"><span>Net</span><strong id="netResult">$0</strong></div>
+                </div>
+                <div id="historyList" class="min-h-0 overflow-y-auto rounded-2xl border border-white/10 bg-black/20 p-2 pr-1 text-xs leading-5 custom-scroll"></div>
+                <div id="backtestResult" class="rounded-2xl border border-white/10 bg-black/20 p-2 text-xs leading-5 text-stone-300">Run the favourable-shoe strategy. Bets enter only at strong true counts.</div>
+              </div>
+            </div>
+          </section>
+        </aside>
+      </main>
+    </div>
+
+    <div id="mathModal" class="fixed inset-0 z-40 hidden items-center justify-center bg-black/75 p-5 backdrop-blur-sm">
+      <div class="max-h-[88dvh] w-full max-w-4xl overflow-y-auto rounded-[30px] border border-white/10 bg-[#0c1912] p-5 shadow-table custom-scroll">
+        <div class="mb-4 flex items-start justify-between gap-4">
+          <div>
+            <p class="text-xs uppercase tracking-[0.24em] text-amber-200/80">Mathematics behind the exhibit</p>
+            <h2 class="mt-1 text-2xl font-semibold">Why Blackjack is a probability model</h2>
+          </div>
+          <button id="closeMathBtn" class="rounded-2xl border border-white/10 px-3 py-2 text-sm text-stone-300 hover:bg-white/10">Close</button>
+        </div>
+
+        <div class="grid gap-3 text-sm leading-6 text-stone-300 md:grid-cols-2">
+          <section class="math-card md:col-span-2">
+            <h3>Investigation question</h3>
+            <p>How can a player use conditional probability, expected value and simulation to choose actions in Blackjack when cards are removed from a finite five-deck shoe?</p>
+          </section>
+
+          <section class="math-card">
+            <h3>1. Finite-shoe probability</h3>
+            <p>The next-card probability changes after every revealed card. If value <span class="font-mono">v</span> has <span class="font-mono">n(v)</span> cards left and the shoe has <span class="font-mono">N</span> cards left:</p>
+            <p class="formula">P(X = v | shoe) = n(v) / N</p>
+            <p>This is conditional probability because the sample space is updated by the dealt history.</p>
+          </section>
+
+          <section class="math-card">
+            <h3>2. Hi-Lo count</h3>
+            <p>Hi-Lo compresses card history into one statistic:</p>
+            <p class="formula">2-6 -> +1, 7-9 -> 0, 10/J/Q/K/A -> -1</p>
+            <p>The true count adjusts for shoe size:</p>
+            <p class="formula">True count = running count / decks remaining</p>
+          </section>
+
+          <section class="math-card">
+            <h3>3. Expected value</h3>
+            <p>Each action is scored by its long-run mean payoff:</p>
+            <p class="formula">EV(action) = Σ P(outcome) × payoff(outcome)</p>
+            <p>A positive EV means the action gains money on average under the current model. A negative EV can still be the best move if the alternatives are worse.</p>
+          </section>
+
+          <section class="math-card">
+            <h3>4. Monte Carlo simulation</h3>
+            <p>The app repeatedly samples possible continuations from the exact remaining shoe. For each trial, it completes the player action, simulates the dealer, records the payoff and averages the results.</p>
+            <p class="formula">Estimated EV = total simulated payoff / number of trials</p>
+          </section>
+
+          <section class="math-card">
+            <h3>5. Back-test</h3>
+            <p>The back-test starts after a deliberately favourable 20-round observation period. It plays only when the true count is strong, then reports win rate and net result using $5 betting units. This shows why conditional probability changes once low cards have already been removed.</p>
+          </section>
+
+          <section class="math-card">
+            <h3>6. Assumptions</h3>
+            <p>The model uses five decks, no insurance, dealer hits soft 17, Blackjack pays 3:2, and only one split is allowed to keep the exhibit simple. The preset is intentionally a best-case teaching scenario rather than a typical casino shoe.</p>
+          </section>
+        </div>
+      </div>
+    </div>
+
+    <div id="backtestModal" class="fixed inset-0 z-40 hidden items-center justify-center bg-black/75 p-5 backdrop-blur-sm">
+      <div class="max-h-[88dvh] w-full max-w-3xl overflow-y-auto rounded-[30px] border border-white/10 bg-[#0c1912] p-5 shadow-table custom-scroll">
+        <div class="mb-4 flex items-start justify-between gap-4">
+          <div>
+            <p class="text-xs uppercase tracking-[0.24em] text-amber-200/80">Back-test results</p>
+            <h2 id="backtestSummaryTitle" class="mt-1 text-2xl font-semibold">Math strategy simulation</h2>
+          </div>
+          <button id="closeBacktestBtn" class="rounded-2xl border border-white/10 px-3 py-2 text-sm text-stone-300 hover:bg-white/10">Close</button>
+        </div>
+        <div id="backtestDetails" class="text-sm leading-6 text-stone-300"></div>
+      </div>
+    </div>
+
+    <script src="app.js"></script>
+  </body>
+</html>

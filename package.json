@@ -1,0 +1,12 @@
+{
+  "name": "blackjack-mit-simulator",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Static Blackjack probability and Hi-Lo simulation exhibit for a Mathematics Investigative Task.",
+  "scripts": {
+    "start": "python3 -m http.server 3000",
+    "dev": "python3 -m http.server 3000"
+  },
+  "dependencies": {},
+  "devDependencies": {}
+}

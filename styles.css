@@ -1,0 +1,406 @@
+:root {
+  color-scheme: dark;
+  --header-h: clamp(46px, 6.2dvh, 56px);
+  --gap: clamp(0.45rem, 1vw, 0.75rem);
+  --pad: clamp(0.45rem, 0.85vw, 0.7rem);
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  height: 100%;
+  margin: 0;
+  overscroll-behavior: none;
+}
+
+body {
+  min-width: 320px;
+}
+
+.app-header {
+  height: var(--header-h);
+}
+
+.app-main {
+  height: calc(100dvh - var(--header-h));
+}
+
+.casino-panel {
+  background:
+    radial-gradient(circle at 18% 0%, rgba(251, 191, 36, 0.14), transparent 30%),
+    linear-gradient(145deg, rgba(9, 35, 25, 0.96), rgba(4, 20, 15, 0.96));
+}
+
+.panel,
+.casino-panel,
+.card-zone {
+  min-height: 0;
+}
+
+.control {
+  border-radius: 0.9rem;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  background: rgba(255, 255, 255, 0.08);
+  color: rgb(245, 245, 244);
+  font-size: clamp(0.72rem, 1vw, 0.86rem);
+  font-weight: 700;
+  padding: clamp(0.45rem, 1.05dvh, 0.68rem) 0.2rem;
+  transition: transform 140ms ease, background 140ms ease, opacity 140ms ease, border-color 140ms ease;
+}
+
+.control:hover:not(:disabled) {
+  transform: translateY(-1px);
+  border-color: rgba(252, 211, 77, 0.35);
+  background: rgba(252, 211, 77, 0.14);
+}
+
+.control.primary {
+  background: linear-gradient(135deg, #fcd34d, #d97706);
+  color: #0d0d0d;
+  border-color: rgba(252, 211, 77, 0.5);
+}
+
+.control:disabled {
+  cursor: not-allowed;
+  opacity: 0.36;
+}
+
+.card-row {
+  display: flex;
+  min-height: clamp(62px, 12dvh, 98px);
+  align-items: center;
+  gap: clamp(0.35rem, 0.8vw, 0.65rem);
+  overflow: hidden;
+}
+
+.hand-row {
+  display: flex;
+  align-items: center;
+  gap: clamp(0.35rem, 0.8vw, 0.65rem);
+  border-radius: 1rem;
+  border: 1px solid rgba(255,255,255,.08);
+  padding: clamp(0.25rem, 0.65dvh, 0.42rem);
+  background: rgba(0,0,0,.12);
+  min-height: 0;
+}
+
+.hand-row.active {
+  border-color: rgba(252, 211, 77, 0.42);
+  box-shadow: inset 0 0 0 1px rgba(252, 211, 77, 0.12);
+}
+
+.play-card {
+  position: relative;
+  width: clamp(42px, 5.2vw, 72px);
+  height: clamp(60px, 7.5vw, 102px);
+  flex: 0 0 auto;
+  border-radius: clamp(0.62rem, 1vw, 0.86rem);
+  background: linear-gradient(160deg, #fffaf0, #ece7dc);
+  color: #111827;
+  box-shadow: 0 10px 24px rgba(0,0,0,.25);
+  animation: dealIn 220ms ease-out both;
+}
+
+.play-card.red {
+  color: #b91c1c;
+}
+
+.play-card.back {
+  background:
+    radial-gradient(circle at 50% 50%, rgba(252, 211, 77, .28), transparent 36%),
+    repeating-linear-gradient(45deg, rgba(255,255,255,.12) 0 6px, rgba(255,255,255,.04) 6px 12px),
+    linear-gradient(135deg, #3f1d11, #08251b);
+  border: 1px solid rgba(252,211,77,.35);
+  color: #fcd34d;
+}
+
+.card-rank {
+  position: absolute;
+  top: .44rem;
+  left: .48rem;
+  font-weight: 800;
+  font-size: clamp(.82rem, 1.28vw, 1.16rem);
+  line-height: 1;
+}
+
+.card-suit {
+  position: absolute;
+  bottom: .44rem;
+  right: .48rem;
+  font-size: clamp(1rem, 1.75vw, 1.58rem);
+  line-height: 1;
+}
+
+.card-center {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  font-size: clamp(1.25rem, 2.4vw, 2.15rem);
+  opacity: .92;
+}
+
+@keyframes dealIn {
+  from {
+    opacity: 0;
+    transform: translateY(-12px) rotate(-3deg) scale(.96);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) rotate(0) scale(1);
+  }
+}
+
+.metric-tile {
+  border-radius: .85rem;
+  border: 1px solid rgba(255,255,255,.08);
+  background: rgba(0,0,0,.16);
+  padding: clamp(.28rem, .56dvh, .42rem) clamp(.34rem, .66vw, .52rem);
+}
+
+.metric-tile span {
+  display: block;
+  color: rgb(168, 162, 158);
+  font-size: clamp(.52rem, .66vw, .62rem);
+  line-height: 1;
+}
+
+.metric-tile strong {
+  display: block;
+  margin-top: .18rem;
+  color: rgb(254, 243, 199);
+  font-size: clamp(.7rem, .9vw, .86rem);
+  line-height: 1;
+}
+
+.ev-row {
+  display: grid;
+  grid-template-columns: minmax(42px, 54px) 1fr minmax(36px, 48px);
+  align-items: center;
+  gap: .38rem;
+  color: rgb(231, 229, 228);
+  font-size: clamp(.62rem, .82vw, .74rem);
+}
+
+.ev-track {
+  position: relative;
+  height: .38rem;
+  border-radius: 999px;
+  overflow: hidden;
+  background: rgba(255,255,255,.10);
+}
+
+.ev-fill {
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: 0%;
+  border-radius: inherit;
+  background: linear-gradient(90deg, #065f46, #fcd34d);
+}
+
+.top-card-row {
+  display: grid;
+  grid-template-columns: clamp(30px, 3vw, 38px) 1fr clamp(38px, 3.7vw, 48px);
+  align-items: center;
+  gap: .42rem;
+  border-radius: .82rem;
+  border: 1px solid rgba(255,255,255,.08);
+  background: rgba(0,0,0,.15);
+  padding: clamp(.3rem, .58dvh, .44rem) .48rem;
+}
+
+.top-card-badge {
+  display: grid;
+  width: clamp(1.8rem, 3vw, 2.1rem);
+  height: clamp(1.8rem, 3vw, 2.1rem);
+  place-items: center;
+  border-radius: .72rem;
+  background: rgba(252, 211, 77, .12);
+  color: rgb(253, 230, 138);
+  font-weight: 800;
+}
+
+.history-row {
+  border-radius: .9rem;
+  border: 1px solid rgba(255,255,255,.06);
+  background: rgba(255,255,255,.035);
+  padding: .45rem .55rem;
+  margin-bottom: .38rem;
+}
+
+.history-row strong {
+  color: rgb(253, 230, 138);
+}
+
+.math-card {
+  border-radius: 1.25rem;
+  border: 1px solid rgba(255,255,255,.09);
+  background: rgba(255,255,255,.04);
+  padding: 1rem;
+}
+
+.math-card h3 {
+  color: rgb(254, 243, 199);
+  font-weight: 700;
+  margin: 0 0 .45rem 0;
+}
+
+.math-card p + p {
+  margin-top: .55rem;
+}
+
+.formula {
+  border-radius: .9rem;
+  background: rgba(0,0,0,.22);
+  border: 1px solid rgba(255,255,255,.06);
+  color: rgb(253, 230, 138);
+  font-family: "JetBrains Mono", "SFMono-Regular", Consolas, monospace;
+  font-size: .78rem;
+  padding: .55rem .65rem;
+  overflow-x: auto;
+}
+
+.decision-panel {
+  container-type: size;
+}
+
+.decision-grid > .decision-card {
+  height: 100%;
+}
+
+.decision-scroll,
+#topCards {
+  min-height: 0;
+}
+
+#evScores .ev-row + .ev-row {
+  margin-top: .2rem;
+}
+
+#confidencePill {
+  padding-block: .35rem;
+}
+
+#confidencePill p:last-child {
+  line-height: 1.05;
+}
+
+.custom-scroll {
+  scrollbar-color: rgba(252, 211, 77, .35) rgba(255,255,255,.06);
+  scrollbar-width: thin;
+}
+
+.custom-scroll::-webkit-scrollbar {
+  width: 8px;
+}
+
+.custom-scroll::-webkit-scrollbar-track {
+  background: rgba(255,255,255,.06);
+  border-radius: 999px;
+}
+
+.custom-scroll::-webkit-scrollbar-thumb {
+  background: rgba(252, 211, 77, .38);
+  border-radius: 999px;
+}
+
+@media (max-height: 760px) {
+  :root {
+    --header-h: 50px;
+  }
+
+  .play-card {
+    width: clamp(38px, 4.7vw, 60px);
+    height: clamp(54px, 6.8vw, 84px);
+  }
+
+  .card-row {
+    min-height: clamp(54px, 10.2dvh, 76px);
+  }
+
+  .metric-tile {
+    padding: .26rem .36rem;
+  }
+
+  .decision-grid {
+    grid-template-columns: .9fr 1.1fr;
+  }
+
+  #recommendation {
+    font-size: clamp(1rem, 1.6vw, 1.4rem);
+  }
+
+  .history-row {
+    padding: .36rem .48rem;
+    margin-bottom: .28rem;
+  }
+}
+
+@media (max-width: 900px) {
+  .app-main {
+    grid-template-columns: 1fr;
+    grid-template-rows: minmax(0, .58fr) minmax(0, .42fr);
+    gap: .55rem;
+    padding: .55rem;
+  }
+
+  .right-stack {
+    grid-template-rows: 1fr;
+    grid-template-columns: 1fr 1fr;
+    gap: .55rem;
+  }
+
+  .bottom-grid {
+    grid-template-columns: 1fr 1fr;
+    gap: .55rem;
+  }
+
+  .right-stack > section:first-child {
+    min-width: 0;
+  }
+
+  .right-stack > section:nth-child(2) {
+    min-width: 0;
+  }
+
+  .play-card {
+    width: 40px;
+    height: 58px;
+    border-radius: .62rem;
+  }
+
+  .card-row {
+    min-height: 60px;
+  }
+
+  .control {
+    padding: .46rem .1rem;
+    font-size: .7rem;
+  }
+
+  .app-header {
+    padding-inline: .7rem;
+  }
+
+  .app-header button {
+    padding: .45rem .65rem;
+  }
+}
+
+@media (max-width: 680px) {
+  .right-stack {
+    grid-template-columns: 1fr;
+    grid-template-rows: 1fr 1fr;
+  }
+
+  .bottom-grid {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .app-header button:first-child {
+    display: none;
+  }
+}
